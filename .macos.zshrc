@@ -1,12 +1,13 @@
 export PATH="$HOME/.local/bin:$PATH"
 
 export GOPATH=$HOME/go
-export PATH=$PATH:$(go env GOPATH)/bin
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/arnav/.docker/completions $fpath)
-autoload -Uz compinit
-(( ${+_comps[docker]} )) || compinit
-# End of Docker CLI completions
+command -v go >/dev/null 2>&1 && export PATH=$PATH:$(go env GOPATH)/bin
+# Prefer OrbStack's Docker completions when installed; keep Docker Desktop as a fallback.
+if [[ -d "$HOME/.orbstack/shell/completions/zsh" ]]; then
+  fpath=("$HOME/.orbstack/shell/completions/zsh" ${fpath:#"$HOME/.orbstack/shell/completions/zsh"})
+elif [[ -d "$HOME/.docker/completions" ]]; then
+  fpath=("$HOME/.docker/completions" ${fpath:#"$HOME/.docker/completions"})
+fi
 
 # >>> railway initialize >>>
 source "$HOME/.railway/env"
@@ -120,6 +121,18 @@ _fix_autosuggest_history_menu() {
   _zsh_autosuggest_bind_widgets
 }
 add-zsh-hook precmd _fix_autosuggest_history_menu
+
+# Keep Option+Up available even if autocomplete initialized in a different keymap.
+# Some terminals encode it as a double Escape; others use an Alt modifier.
+_bind_option_up_history_menu() {
+  local keymap key
+  for keymap in emacs viins; do
+    for key in $'\e[1;3A' $'\e\e[A' $'\e\eOA' $'\e[1;9A'; do
+      bindkey -M "$keymap" "$key" history-search-backward
+    done
+  done
+}
+add-zsh-hook precmd _bind_option_up_history_menu
 
 # Autocomplete
 bindkey              '^I' menu-select
