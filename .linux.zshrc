@@ -108,6 +108,7 @@ plugins=(
 	bun
 	zsh-llm-assist
 	worktrunk-herdr
+	zsh-tree-muxer
 	zsh-autosuggestions
 )
 

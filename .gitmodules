@@ -22,3 +22,6 @@
 [submodule "custom/plugins/worktrunk-herdr"]
 	path = custom/plugins/worktrunk-herdr
 	url = https://github.com/championswimmer/zsh-worktrunk-herdr.git
+[submodule "custom/plugins/zsh-tree-muxer"]
+	path = custom/plugins/zsh-tree-muxer
+	url = https://github.com/championswimmer/zsh-tree-muxer.git
