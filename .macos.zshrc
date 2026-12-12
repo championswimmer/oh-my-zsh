@@ -143,8 +143,10 @@ bindkey "$terminfo[kRIT]" forward-word
 
 
 # ZSH LLM Assist Configuration
-export ZSH_LLM_CLI_TOOL="antigravity" # copilot, gemini, claude, codex, antigravity, grok-build, opencode
-export ZSH_LLM_ANTIGRAVITY_MODEL="gemini-3.8-flash-low"
+export ZSH_LLM_CLI_TOOL="antigravity" # copilot, gemini, claude, codex, antigravity, grok-build, opencode, pi
+export ZSH_LLM_CLAUDE_MODEL="claude-haiku-5-5"
+export ZSH_LLM_CODEX_MODEL="gpt-6-luna"
+export ZSH_LLM_ANTIGRAVITY_MODEL="gemini-4-hydrogen-low"
 # export ZSH_LLM_CLI_DEBUG=true
 bindkey '^_' llm_explain # bind Option+? to explain
 bindkey '^@' llm_suggest # bind Option+Space to suggest
