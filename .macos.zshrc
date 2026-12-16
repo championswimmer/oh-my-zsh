@@ -1,4 +1,7 @@
-export PATH="$HOME/.local/bin:$PATH"
+# Use Homebrew zsh for interactive sessions (account shell changes require a password).
+if [[ -o interactive && -z $ZSH_EXECUTION_STRING && "$ZSH_VERSION" != "$(/opt/homebrew/bin/zsh -fc 'print -r -- $ZSH_VERSION')" ]]; then
+  if [[ -o login ]]; then exec /opt/homebrew/bin/zsh -l; else exec /opt/homebrew/bin/zsh; fi
+fi
 
 export GOPATH=$HOME/go
 command -v go >/dev/null 2>&1 && export PATH=$PATH:$(go env GOPATH)/bin
@@ -9,10 +12,6 @@ elif [[ -d "$HOME/.docker/completions" ]]; then
   fpath=("$HOME/.docker/completions" ${fpath:#"$HOME/.docker/completions"})
 fi
 
-# >>> railway initialize >>>
-source "$HOME/.railway/env"
-# <<< railway initialize <<<
-eval "$(/usr/bin/env PATH_HELPER_ROOT="$HOME/.raildev" /usr/libexec/path_helper -s)"
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
@@ -191,7 +190,6 @@ alias ls='ls --color -p'
 
 command -v rbenv >/dev/null 2>&1 && eval "$(rbenv init -)"
 
-
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
@@ -223,6 +221,9 @@ eval "$(oh-my-posh init zsh --config "$HOME/.oh-my-zsh/p10k.omp.json")"
 # Added by Antigravity
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
+# GCloud CLI 
+export PATH=/opt/homebrew/share/google-cloud-sdk/bin:"$PATH"
+
 # GitHub MCP server auth (reuses the GitHub CLI keyring token when available).
 # Don't emit an error on SSH sessions where the CLI has no OAuth token.
 if github_token="$(command gh auth token 2>/dev/null)" && [[ -n $github_token ]]; then
@@ -232,3 +233,31 @@ else
 fi
 unset github_token
 
+
+# 1Password SSH agent for ssh-add, git and other tools (ssh itself uses IdentityAgent in ~/.ssh/config)
+[[ -S "$HOME/.1password/agent.sock" ]] && export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
+
+true
+alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+
+
+eval "$(/Users/arnav/.local/bin/mise activate zsh)"
+# override-bin back on top after mise's hooks on every prompt and cd (see ~/.zshenv)
+if (( $+functions[_override_bin_first] )); then
+  precmd_functions+=(_override_bin_first)
+  chpwd_functions+=(_override_bin_first)
+fi
+
+if [[ "${BASH_ENV:-}" != /Users/arnav/.config/mise/raildev.bash ]]; then export RAILDEV_ORIGINAL_BASH_ENV="${BASH_ENV:-}"; export BASH_ENV=/Users/arnav/.config/mise/raildev.bash; fi
+eval "$(/usr/bin/env PATH_HELPER_ROOT="$HOME/.raildev" /usr/libexec/path_helper -s)"
+
+# raildev shell completion
+[[ -r "$HOME/.raildev/completions/_raildev" ]] && { fpath=("$HOME/.raildev/completions" $fpath); autoload -Uz compinit; (( $+functions[compdef] )) || compinit -i; autoload -Uz _raildev; compdef _raildev raildev; }
+
+# BASH_ENV -> my wrapper (see ~/.zshenv); must stay after raildev's BASH_ENV line
+export RAILDEV_ORIGINAL_BASH_ENV= BASH_ENV="$HOME/.config/bash/env.bash"
+
+# clove: cd into clones, completions
+eval "$(clove shell-init zsh)"
+
+(( $+functions[_override_bin_first] )) && _override_bin_first
