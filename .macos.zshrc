@@ -141,6 +141,9 @@ bindkey "$terminfo[kcbt]" menu-select
 bindkey "$terminfo[kRIT]" forward-word
 
 
+# zsh-tree-muxer: open worktrees as a tab in the current Rex session, not a new session
+export ZTM_REX_MODE=window
+
 # ZSH LLM Assist Configuration
 export ZSH_LLM_CLI_TOOL="antigravity" # copilot, gemini, claude, codex, antigravity, grok-build, opencode, pi
 export ZSH_LLM_CLAUDE_MODEL="claude-haiku-5-5"
