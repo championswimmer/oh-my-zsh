@@ -1,5 +1,5 @@
 # Use Homebrew zsh for interactive sessions (account shell changes require a password).
-if [[ -o interactive && -z $ZSH_EXECUTION_STRING && "$ZSH_VERSION" != "$(/opt/homebrew/bin/zsh -fc 'print -r -- $ZSH_VERSION')" ]]; then
+if [[ -x /opt/homebrew/bin/zsh && -o interactive && -z $ZSH_EXECUTION_STRING && "$ZSH_VERSION" != "$(/opt/homebrew/bin/zsh -fc 'print -r -- $ZSH_VERSION')" ]]; then
   if [[ -o login ]]; then exec /opt/homebrew/bin/zsh -l; else exec /opt/homebrew/bin/zsh; fi
 fi
 
